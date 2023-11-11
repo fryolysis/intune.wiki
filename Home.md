@@ -29,3 +29,10 @@ This algorithm weighs a pair of pitch class proportional to the number of times 
 This algorithm slides a fixed-sized time window throughout the score and sets $\kappa_{i,j} = 1$ if the pair $(i,j)$ ever appears together in a window and 0 else. This binary scheme cares about minimizing the dissonance of the most ill-sounding interval, even if it occurs only once in the whole score. It completely omits the frequency of occurrences and instead focuses on time proximity. A notable property of this scheme is that it assigns 12 tone equal temperament or a very close approximation of it to many classical western music pieces that make full use of the all intervals at some point.
 
 ## Variable Tuning Mode
+
+The algorithm of this mode is as follows:
+1. Partition the given score into subscores each of which (except maybe the last) has length $t$ seconds.
+1. Compute weights for each subscore.
+1. Recursively merge consecutive subscores if their weights are similar enough.
+1. Compute fixed tuning for each of the resulting subscores. Leave underdetermined solutions as they are.
+1. Align tunings of each subscore so that the arithmetic mean of tunings of consecutive subscores are as close as possible to each other.
