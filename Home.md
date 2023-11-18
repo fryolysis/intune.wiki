@@ -18,7 +18,7 @@ The coefficients $\kappa_{i,j}$ are intended to be computed from the input score
 
 To minimize the loss, we must compute the $x_i$ values that vanish the partial derivative of $L$ with respect to $x_i$ for each $i$. This is just a linear system of equations with 11 unknowns. If some pitch classes never appear in the score (if there are less than 12 distinct pitch classes) the system is degenerate, however we still output a 12 tone scale for convenience, using 12 tone equally tempered versions of missing pitch classes. We use SymPy to solve this problem analytically.
 
-It can be proven that if $\kappa_{i,j}$ is the same for all possible pairs of $i,j$ (there are 132 of them), then regardless of the interval weights $\kappa_i$ and the pure intervals $\tau_i$, the solution is the famous 12 tone equal temperament simply because of the symmetry of the problem.
+It can be proven that as long as $\kappa_{i,j}$ is the same for all possible pairs of $i,j$ (there are 132 of them) and the interval weights and pure intervals are symmetrical around 6 semitones, the solution is the famous 12 tone equal temperament simply because of the symmetry of the problem.
 
 Here is the list of currently implemented weighting algorithms to compute $\kappa_{i,j}$.
 
@@ -30,9 +30,9 @@ This algorithm slides a fixed-sized time window throughout the score and sets $\
 
 ## Variable Tuning Mode
 
-The algorithm of this mode is as follows:
-1. Partition the given score into subscores each of which (except maybe the last) has length $t$ seconds.
-1. Compute weights for each subscore.
-1. Recursively merge consecutive subscores if their weights are similar enough.
-1. Compute fixed tuning for each of the resulting subscores. Leave underdetermined solutions as they are.
-1. Align tunings of each subscore so that the arithmetic mean of tunings of consecutive subscores are as close as possible to each other.
+The algorithm we propose is a slightly modified version of the one we proposed for fixed-tuning mode:
+1. Initially assign variable $x_i$ to pitch class $i$ for all $i$.
+1. Whenever a pitch class $i$ appears after a long time since its last appearance, introduce a new variable $x_i'$ to represent pitch class $i$ from that point on, until a new gap occurs.
+1. Use the algorithm proposed for fixed-tuning mode to compute the solution.
+
+Note that depending on the length of the score and the aging parameter used to define `long time ago`, the computational cost may be too high.
