@@ -36,3 +36,14 @@ The algorithm we propose is a slightly modified version of the one we proposed f
 1. Use the algorithm proposed for fixed-tuning mode to compute the solution.
 
 Note that depending on the length of the score and the aging parameter used to define `long time ago`, the computational cost may be too high.
+
+## Does it really work?
+For fixed tuning, it usually does. But when it does, it is usually quite close to the standard temperament. Still, we have some examples that sound pleasant while being significantly deviated from the standard tuning. Below there is an example.
+
+Mozart's Sonata No.8, first movement ([midi file](http://www.piano-midi.de/midis/mozart/mz_311_1.mid)):
+- [Here](https://drive.google.com/file/d/1xskHf3dsV0DISakGPvwJ5pTAF7zLGVsR/view?usp=sharing) in standard 12tet tuning
+- [Here](https://drive.google.com/file/d/1EtOZK-fWTnnvUyfe6NL9ttr5YLN-O2XD/view?usp=sharing) in custom tuning
+
+Pianoteq software with identical settings except tuning is used to sound both of the samples. Here's the diagram of custom tuning drawn by Pianoteq software:
+
+![](https://i.ibb.co/PzGgRKj/mz-311-1.png)
