@@ -14,19 +14,12 @@ We use a loss function to express how good a tuning fits to a given score. The p
 
 $$ L = \sum_{i=0}^{11} \sum_{j=i+1}^{11} \kappa_{i,j}\kappa_{j-i}\left(x_j - x_i - \tau_{j-i}\right)^2 $$
 
-The coefficients $\kappa_{i,j}$ are intended to be computed from the input score. There are multiple algorithms for this computation. The coefficients $\kappa_i$ are for putting emphasis on different kind of intervals. The default map assigns 1 to all consonant intervals and 0 to all dissonant ones. Consonances are thirds, sixths, perfect fourth and fifth.
+The coefficients $\kappa_{i,j}$ are intended to be computed from the input score. We implemented a weighting algorithm which gives more weight to pairs that appear close together in the score (time proximity) and pairs that appear more frequently in the score (frequency of occurrence). The user can enter parameters for window size and the importance of occurrence frequency. Thanks to [Robin](https://github.com/RobinTournemenne) for the idea.
+
+The coefficients $\kappa_i$ are for putting emphasis on different kind of intervals.
 
 To minimize the loss, we must compute the $x_i$ values that vanish the partial derivative of $L$ with respect to $x_i$ for each $i$. This is just a linear system of equations with 11 unknowns. If some pitch classes never appear in the score (if there are less than 12 distinct pitch classes) the system is degenerate, however we still output a 12 tone scale for convenience, using 12 tone equally tempered versions of missing pitch classes. We use SymPy to solve this problem analytically.
 
-It can be proven that as long as $\kappa_{i,j}$ is the same for all possible pairs of $i,j$ (there are 132 of them) and the interval weights and pure intervals are symmetrical around 6 semitones, the solution is the famous 12 tone equal temperament simply because of the symmetry of the problem.
-
-Here is the list of currently implemented weighting algorithms to compute $\kappa_{i,j}$.
-
-### Frequency Weight
-This algorithm weighs a pair of pitch class proportional to the number of times the pair appears anywhere in the score, no matter how distant the pair is along the time axis. So the computation of $\kappa_{i,j}$ reduces to counting the number of occurrences of pitch classes $i$ and $j$ and multiplying them. It is a reasonable, straightforward and cheap algorithm, but it completely omits the dimension of time proximity.
-
-### Window Weight
-This algorithm slides a fixed-sized time window throughout the score and sets $\kappa_{i,j} = 1$ if the pair $(i,j)$ ever appears together in a window and 0 else. This binary scheme cares about minimizing the dissonance of the most ill-sounding interval, even if it occurs only once in the whole score. It completely omits the frequency of occurrences and instead focuses on time proximity. A notable property of this scheme is that it assigns 12 tone equal temperament or a very close approximation of it to many classical western music pieces that make full use of the all intervals at some point.
 
 ## Variable Tuning Mode
 
@@ -35,7 +28,9 @@ The algorithm we propose is a slightly modified version of the one we proposed f
 1. Whenever a pitch class $i$ appears after a long time since its last appearance, introduce a new variable $x_i'$ to represent pitch class $i$ from that point on, until a new gap occurs.
 1. Use the algorithm proposed for fixed-tuning mode to compute the solution.
 
-Note that depending on the length of the score and the aging parameter used to define `long time ago`, the computational cost may be too high.
+Note that depending on the length of the score and the aging parameter used to define "long time ago", the computational cost may be too high.
+
+This mode has not been implemented yet.
 
 ## Does it really work?
 For fixed tuning, it usually does. But when it does, it is usually quite close to the standard temperament. Still, we have some examples that sound pleasant while being significantly deviated from the standard tuning. Below there is an example.
@@ -47,3 +42,10 @@ Mozart's Sonata No.8, first movement ([midi file](http://www.piano-midi.de/midis
 Pianoteq software with identical settings except tuning is used to sound both of the samples. Here's the diagram of custom tuning drawn by Pianoteq software:
 
 ![](https://i.ibb.co/PzGgRKj/mz-311-1.png)
+
+## Limitations and Further Work
+
+We believe that the biggest limitation of this work is that a step interval must be assigned to the same pure interval wherever it occurs. For instance 3 steps (3 semitones if you like) always have a unique meaning independent of the context. We think that this may not be the case and we have good reasons to think so. Looking at the harmonic series, we see that especially small intervals may have several different pure interpretations. 3 steps may mean 6/5 in major/minor triads, 7/6 in diminished triads. 4 steps may mean 5/4 in major/minor triads, 9/7 and 11/9 in an augmented triad and so on.
+
+We think that in many western classical music 5/4 and 3/2 ratios occur almost between every possible pair of notes which leaves no room for a fixed tuning to consider pure intervals of higher primes. Variable tuning scheme may benefit from including the consideration of pure intervals of higher order. We probably need another method of optimization for that since the problem will no longer be reducable to a linear system of equations.
+
